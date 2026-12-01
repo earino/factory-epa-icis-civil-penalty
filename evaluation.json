@@ -1,0 +1,85 @@
+{
+  "protocol": "Existing unmodified runner baseline on public validation only; no holdout scoring",
+  "rows": 3714,
+  "metrics": {
+    "full_model": {
+      "auc": 0.8060233673807501,
+      "brier": 0.06613106212781962
+    },
+    "majority_prior": {
+      "auc": 0.5,
+      "brier": 0.08217320004459863
+    },
+    "calendar_identity": {
+      "auc": 0.4661860890611268,
+      "brier": 0.08233798998290413
+    }
+  },
+  "by_year": {
+    "2014": {
+      "rows": 1221,
+      "positive_rate": 0.0819000819000819,
+      "metrics": {
+        "full_model": {
+          "auc": 0.7970383586083853,
+          "brier": 0.061998169072845326
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.07636936973904875
+        },
+        "calendar_identity": {
+          "auc": 0.42484388938447815,
+          "brier": 0.07675391640437074
+        }
+      }
+    },
+    "2015": {
+      "rows": 1235,
+      "positive_rate": 0.08421052631578947,
+      "metrics": {
+        "full_model": {
+          "auc": 0.8115818200367271,
+          "brier": 0.06127481913234829
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.07845988784102956
+        },
+        "calendar_identity": {
+          "auc": 0.45781048085424747,
+          "brier": 0.07870100360125887
+        }
+      }
+    },
+    "2016": {
+      "rows": 1258,
+      "positive_rate": 0.0985691573926868,
+      "metrics": {
+        "full_model": {
+          "auc": 0.8070383171189622,
+          "brier": 0.07490985586353557
+        },
+        "majority_prior": {
+          "auc": 0.5,
+          "brier": 0.09145175121668465
+        },
+        "calendar_identity": {
+          "auc": 0.509273482391762,
+          "brier": 0.0913283175033502
+        }
+      }
+    }
+  },
+  "majority_accuracy": 0.9116855142703285,
+  "calendar_identity_unseen_rows": 0,
+  "persistence": "Not applicable; see construction notes",
+  "limitations": [
+    "No uncertainty interval; observed differences do not establish universal headroom"
+  ],
+  "runner_files": {
+    "train.py": "a3c6bcf13735bc85c52129ded68f839090dffdc266ebc3810dc61b2e6ea5e7e8",
+    "validate.py": "b597e7f84fed614e64b4a86fbecbd6ec0145916a24d0d221a796586976418e7b",
+    "validate.sh": "3f06ca48f11c2e05d331b4d8394284925de660c1d4b086d2f8243959e83b7e6d"
+  }
+}

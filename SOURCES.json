@@ -1,0 +1,23 @@
+{
+  "publisher-terms.snapshot": {
+    "url": "https://edg.epa.gov/EPA_Data_License.html",
+    "bytes": 10968,
+    "sha256": "deff40a15da6593a56f4c3bf4a975b1430c809635d382da95cb9dbd3da4ef052",
+    "retrieved_at_unix": 1796123916.6141741,
+    "transport_attempts": 1
+  },
+  "publisher-documentation.snapshot": {
+    "url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary",
+    "bytes": 126432,
+    "sha256": "037db98de4cc29a1f6e95ee91dae924cac3adf7ae244d747bcb2d7f8900300d2",
+    "retrieved_at_unix": 1796123917.7701752,
+    "transport_attempts": 1
+  },
+  "case_downloads.zip": {
+    "url": "https://echo.epa.gov/files/echodownloads/case_downloads.zip",
+    "bytes": 81325112,
+    "sha256": "1b7aac20238e07829e75e1f83e041edf9bb3446b75e6072907243e16a4a14dae",
+    "retrieved_at_unix": 1796123924.384439,
+    "transport_attempts": 1
+  }
+}

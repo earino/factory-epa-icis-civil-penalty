@@ -1,0 +1,293 @@
+{
+  "checks": [
+    {
+      "check": "Source archive is a nonempty ZIP",
+      "observed": "77.56 MB",
+      "expected": "Publisher documents a 73 MB ZIP; the current snapshot may differ",
+      "passed": true
+    },
+    {
+      "check": "Required archive members present",
+      "observed": "CASE_MILESTONES.csv, CASE_LAW_SECTIONS.csv, CASE_RELIEF_SOUGHT.csv, CASE_PRIORITIES.csv, CASE_FACILITIES.csv, CASE_DEFENDANTS.csv, CASE_VIOLATIONS.csv, CASE_PENALTIES.csv",
+      "expected": "The ICIS case download members for milestones, law sections, relief, priorities, facilities, defendants, violations and penalties",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_ENFORCEMENTS.csv",
+      "observed": "mapped ACTIVITY_ID -> ACTIVITY_ID; CASE_NUMBER -> CASE_NUMBER; ACTIVITY_TYPE_DESC -> ACTIVITY_TYPE_DESC; LEAD -> LEAD",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Lead agency values classified for member CASE_ENFORCEMENTS.csv",
+      "observed": "rows 137259; classes {'epa': 137259}; raw values {'EPA': 137259}; mode agency",
+      "expected": "EPA lead agency records retained and other lead agencies excluded and counted, or a boolean lead flag as documented by the publisher",
+      "passed": true
+    },
+    {
+      "check": "Lead agency filter counts for member CASE_ENFORCEMENTS.csv",
+      "observed": "mode agency; excluded by lead classification {}; region column REGION_CODE; self disclosure column VOLUNTARY_SELF_DISCLOSURE_FLAG",
+      "expected": "Non-EPA lead records excluded and counted without aborting; optional region and self disclosure fields recorded",
+      "passed": true
+    },
+    {
+      "check": "Formal activity types retained and others counted for member CASE_ENFORCEMENTS.csv",
+      "observed": "administrative 128141; judicial 9118; excluded values {}",
+      "expected": "Formal administrative and judicial values retained; informal, criminal and other activity types excluded and counted",
+      "passed": true
+    },
+    {
+      "check": "Observed activity type vocabulary in member CASE_ENFORCEMENTS.csv",
+      "observed": "{'Administrative - Formal': 128141, 'Judicial': 9118}",
+      "expected": "Documented values Administrative - Formal and Judicial present among the observed activity type values",
+      "passed": true
+    },
+    {
+      "check": "Eligible source cases have unique activity identifiers in member CASE_ENFORCEMENTS.csv",
+      "observed": "0 repeated activity identifiers resolved by keeping the first record; 137259 retained",
+      "expected": "Repeated activity identifiers are resolved deterministically instead of producing duplicate rows",
+      "passed": true
+    },
+    {
+      "check": "Enforcement records loaded",
+      "observed": "137259 formal case records from CASE_ENFORCEMENTS.csv",
+      "expected": "Formal EPA-scope enforcement case records from the publisher archive member",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_MILESTONES.csv",
+      "observed": "mapped SUB_ACTIVITY_TYPE_DESC -> SUB_ACTIVITY_TYPE_DESC; ACTUAL_DATE -> ACTUAL_DATE",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_MILESTONES.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Case-initiating and conclusion milestones matched",
+      "observed": "initiating dates 94301; forum-specific 94301; fallback complaint milestones 0; conclusion dates 126756; top descriptors {'ENFORCEMENT ACTION DATA ENTERED': 135278, 'FINAL ORDER ISSUED': 117972, 'ENFORCEMENT ACTION CLOSED': 103045, 'COMPLAINT FILED/PROPOSED ORDER': 85188, 'COMPLIANCE ACHIEVED': 12336, 'COMPLAINT FILED WITH COURT': 9113, 'REFERRED TO DEPT OF JUSTICE': 9082, 'FINAL ORDER LODGED': 8146}",
+      "expected": "Complaint filed with court for judicial cases, complaint or proposed order for administrative cases, and a final order or concluded milestone",
+      "passed": true
+    },
+    {
+      "check": "Conclusion milestone finality vocabulary in member CASE_MILESTONES.csv",
+      "observed": "descriptor counts {'entered': 8104, 'concluded': 6167, 'lodged': 8146, 'issued': 117972}; cases with accepted conclusion 126756; cases with only lodged final orders 39",
+      "expected": "Final Order Entered accepted for judicial cases, Final Order Issued accepted for administrative cases, and Concluded accepted; Final Order Lodged and other final order variants excluded",
+      "passed": true
+    },
+    {
+      "check": "Accepted conclusion milestones use finality descriptors",
+      "observed": "126756 accepted conclusions; rejected final order variants {'lodged': 8146}; invalid accepted 0",
+      "expected": "Only entered, issued, and concluded descriptors produce conclusion dates; lodged and other final order variants do not",
+      "passed": true
+    },
+    {
+      "check": "Date eligibility counts recorded",
+      "observed": "{'outside_initiation_window': 51951, 'missing_initiation': 42958, 'missing_conclusion': 10499, 'conclusion_after_cutoff': 10}; retained 31841; cases with only lodged final orders 39",
+      "expected": "Counts for missing, out-of-window, late, or invalid chronology cases without aborting on excluded cases",
+      "passed": true
+    },
+    {
+      "check": "Included cases have conclusion on or after initiation",
+      "observed": "0 invalid chronology cases excluded; 31841 retained",
+      "expected": "Cases with a conclusion date before the initiation date are excluded and counted",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_FACILITIES.csv",
+      "observed": "mapped REGISTRY_ID -> REGISTRY_ID; STATE_CODE -> STATE_CODE; PRIMARY_NAICS_CODE -> PRIMARY_NAICS_CODE",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_FACILITIES.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Facility linkage exclusions recorded",
+      "observed": "194 selected cases without a facility link excluded; 31647 retained",
+      "expected": "Cases without a facility link are excluded and counted",
+      "passed": true
+    },
+    {
+      "check": "Primary facility assignment rule applied",
+      "observed": "primary facility flag column None; fallback is the lowest registry identifier",
+      "expected": "One deterministic primary facility per case",
+      "passed": true
+    },
+    {
+      "check": "One row per primary facility",
+      "observed": "3908 repeated facility cases removed; unique primary facilities 27739",
+      "expected": "Unique primary facility registry identifier across all splits",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_DEFENDANTS.csv",
+      "observed": "mapped ACTIVITY_ID -> ACTIVITY_ID",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_DEFENDANTS.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Defendant counting column resolved",
+      "observed": "named in complaint column NAMED_IN_COMPLAINT_FLAG; cases with defendants 27739",
+      "expected": "Count defendants named in the complaint when the flag exists, otherwise count all defendant rows for the case",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_VIOLATIONS.csv",
+      "observed": "mapped VIOLATION_TYPE_DESC -> VIOLATION_TYPE_DESC",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_VIOLATIONS.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_PENALTIES.csv",
+      "observed": "mapped FED_PENALTY -> FED_PENALTY",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_PENALTIES.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Federal penalty records parsed for case-level amounts",
+      "observed": "amount columns FED_PENALTY; cases with penalty records 27729; cases with a usable federal amount 27729; blank amount cells 0; negative values 0",
+      "expected": "Every case with penalty records exposes a parseable federal penalty amount; cases without one are excluded rather than labeled negative",
+      "passed": true
+    },
+    {
+      "check": "Penalty records without a usable federal amount are excluded from labeling",
+      "observed": "0 cases with penalty rows but no parseable federal amount",
+      "expected": "Unknown penalty amounts never become negative labels",
+      "passed": true
+    },
+    {
+      "check": "Penalty unit and frame for the federal penalty threshold",
+      "observed": "27729 parsed federal penalty values; min 0.0; max 3352250000.0; threshold 100000 USD",
+      "expected": "Nominal USD case-level federal penalty amounts compared against a 100000 USD threshold",
+      "passed": true,
+      "kind": "unit"
+    },
+    {
+      "check": "Required source fields in CASE_RELIEF_SOUGHT.csv",
+      "observed": "mapped RELIEF_DESC -> RELIEF_DESC",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_RELIEF_SOUGHT.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_PRIORITIES.csv",
+      "observed": "mapped PRIORITY_DESC -> PRIORITY_DESC",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_PRIORITIES.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Required source fields in CASE_LAW_SECTIONS.csv",
+      "observed": "mapped STATUTE_CODE -> STATUTE_CODE",
+      "expected": "ICIS case download column names or accepted aliases",
+      "passed": true
+    },
+    {
+      "check": "Join key columns in CASE_LAW_SECTIONS.csv",
+      "observed": "activity ACTIVITY_ID; case CASE_NUMBER",
+      "expected": "An activity identifier or a case number join key",
+      "passed": true
+    },
+    {
+      "check": "Primary statute ranking column resolved",
+      "observed": "rank column RANK_ORDER; cases with a statute 27739",
+      "expected": "Rank one statute used when a ranking column exists, otherwise the statute value recorded on the case",
+      "passed": true
+    },
+    {
+      "check": "Voluntary self disclosure flag values recognized",
+      "observed": "{}; treated as not self disclosed",
+      "expected": "Affirmative values recognized, negative and blank values treated as not self disclosed, and other values recorded",
+      "passed": true
+    },
+    {
+      "check": "Missing categorical feature coverage recorded",
+      "observed": "0 UNKNOWN primary statute; 0 UNKNOWN EPA region; 12 UNKNOWN facility state; 18902 UNKNOWN facility NAICS sector",
+      "expected": "Explicit UNKNOWN labels for missing categorical values rather than zero filling",
+      "passed": true
+    },
+    {
+      "check": "train split validity",
+      "observed": "20864 rows; target values [0, 1]",
+      "expected": "Nonempty, identical columns, binary target, nonempty identifiers",
+      "passed": true
+    },
+    {
+      "check": "eval split validity",
+      "observed": "3714 rows; target values [0, 1]",
+      "expected": "Nonempty, identical columns, binary target, nonempty identifiers",
+      "passed": true
+    },
+    {
+      "check": "holdout split validity",
+      "observed": "3161 rows; target values [0, 1]",
+      "expected": "Nonempty, identical columns, binary target, nonempty identifiers",
+      "passed": true
+    },
+    {
+      "check": "Stable identifiers are unique across splits",
+      "observed": "0 repeated identifiers",
+      "expected": "Zero repeated activity identifiers across the three splits",
+      "passed": true
+    },
+    {
+      "check": "Deterministic row order",
+      "observed": "ascending initiation date with activity identifier tie break",
+      "expected": "Rows sorted by ascending initiation date then activity identifier",
+      "passed": true
+    },
+    {
+      "check": "Half open split windows",
+      "observed": "train 2005-01-02 to 2013-12-31; eval 2014-01-02 to 2016-12-30; holdout 2017-01-03 to 2019-12-31",
+      "expected": "Train before 2014-01-01, eval from 2014-01-01 to before 2017-01-01, holdout from 2017-01-01 to before 2020-01-01",
+      "passed": true
+    },
+    {
+      "check": "No post outcome source columns used as features",
+      "observed": "none",
+      "expected": "No penalty or conclusion fields in the feature list",
+      "passed": true
+    },
+    {
+      "check": "CSV header and target column are exact",
+      "observed": "last column high_penalty; columns activity_id, case_number, initiation_date, primary_statute, case_forum, epa_region, facility_state, facility_naics2, relief_penalty, relief_injunctive, priority_flag, voluntary_self_disclosure, n_facilities, n_defendants, n_violation_types, filing_fy, high_penalty",
+      "expected": "Declared identifier, time, feature and carry columns with the target last and named high_penalty",
+      "passed": true
+    }
+  ]
+}

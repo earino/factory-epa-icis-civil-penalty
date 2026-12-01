@@ -1,0 +1,186 @@
+{
+  "construction": {
+    "access_recipe": "Download https://echo.epa.gov/files/echodownloads/case_downloads.zip, unzip, and read CASE_ENFORCEMENTS.csv, CASE_MILESTONES.csv, CASE_LAW_SECTIONS.csv, CASE_ENFORCEMENT_TYPE.csv, CASE_RELIEF_SOUGHT.csv, CASE_PRIORITIES.csv, CASE_FACILITIES.csv, CASE_DEFENDANTS.csv, CASE_VIOLATIONS.csv, and CASE_PENALTIES.csv. Join on ACTIVITY_ID and CASE_NUMBER. Define initiation as ACTUAL_DATE for SUB_ACTIVITY_TYPE_DESC='Complaint Filed With Court' (judicial) or 'Complaint/Proposed Order' (administrative). Define conclusion as the earliest of 'Final Order Entered' (judicial) or 'Final Order Issued' (administrative) or 'Concluded'; require it on or before 2025-12-31. Aggregate CASE_PENALTIES.FED_PENALTY by ACTIVITY_ID using max, because the field is already the case-level sum. Filter CASE_ENFORCEMENTS.LEAD='E'; exclude ACTIVITY_TYPE_DESC values outside ('Administrative - Formal','Judicial'); choose the earliest case per primary CASE_FACILITIES.REGISTRY_ID; split by initiation date. Exclude all penalty, settlement, outcome, SEP, compliance-cost, cost-recovery, and conclusion-dollar fields from the feature table.",
+    "expected_size": "73 MB ZIP; 22 CSVs; EPA reports 2,127 civil case conclusions in FY2025 alone, and the 2005-2019 cohort should contain tens of thousands of formal cases before filtering. After one-case-per-facility and outcome filters, expect roughly 10,000-20,000 rows and thousands of positive penalties; exact counts must be measured during construction.",
+    "format": "ZIP archive of 22 CSV files; modeling table is one row per EPA-led case, with case-level features and a case-level binary label. CSV inputs, CSV output.",
+    "source_examples": "Documented values: ACTIVITY_TYPE_DESC includes 'Administrative - Formal' and 'Judicial'; FED_PENALTY is the sum of federal penalties at all settlements at a case; ECHO case report 06-2011-4881 shows Case Category 'Judicial', Relief Sought 'Penalty', Total Federal Penalty Assessed or Agreed To '$3,352,250,000', and milestones 'Complaint Filed With Court' 12/15/2010 and 'Final Order Entered' 04/04/2016."
+  },
+  "dataset_id": "epa-icis-civil-penalty",
+  "evidence": [
+    {
+      "claim": "The ICIS FE&C case download is a 73 MB ZIP updated weekly.",
+      "quote": "ICIS FE&C Dataset (ZIP) (73 MB)",
+      "url": "https://echo.epa.gov/tools/data-downloads"
+    },
+    {
+      "claim": "The download contains 22 CSV files and includes case-level tables for cases, violations, relief, penalties, priorities, facilities, defendants, and milestones.",
+      "quote": "Twenty-two comma-separated value files comprise the data download.",
+      "url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary"
+    },
+    {
+      "claim": "FED_PENALTY is the case-level sum of federal penalties across settlements, so it can define a binary label after aggregation.",
+      "quote": "FED_PENALTY is the sum of federal penalties at all settlements at a case",
+      "url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary"
+    },
+    {
+      "claim": "EPA designates its data as public domain under 17 U.S.C. \u00a7 105.",
+      "quote": "Unless otherwise specified, all data produced by the U.S EPA is by default in the public domain and is not subject to domestic copyright protection under 17 U.S.C. \u00a7 105.",
+      "url": "https://edg.epa.gov/EPA_Data_License.html"
+    },
+    {
+      "claim": "The statute supplies the public-domain basis for U.S. government works.",
+      "quote": "Copyright protection under this title is not available for any work of the United States Government",
+      "url": "https://www.law.cornell.edu/uscode/text/17/105"
+    },
+    {
+      "claim": "A real ECHO case report exposes case category, relief sought, federal penalty, and milestone dates, confirming the fields are populated and parseable.",
+      "quote": "Total Federal Penalty Assessed or Agreed To$3,352,250,000",
+      "url": "https://echo.epa.gov/enforcement-case-report?id=06-2011-4881"
+    },
+    {
+      "claim": "ECHO's case search can return up to 60,000 case records, indicating ample event volume for a case-level dataset.",
+      "quote": "ECHO returns a maximum of 60,000 enforcement case records",
+      "url": "https://echo.epa.gov/help/enforcement-case-search-results-help"
+    },
+    {
+      "claim": "EPA reports more than 2,000 civil enforcement case conclusions in FY2025 alone, supporting a large 2005-2019 cohort.",
+      "quote": "Concluding 2,127 civil enforcement cases, the highest in nine years.",
+      "url": "https://www.epa.gov/system/files/documents/2026-03/fy25-annual-report-enforcement-and-compliance.pdf"
+    },
+    {
+      "claim": "ECHO data are current-vintage snapshots, so filing-time availability must be reconstructed rather than treated as a historical freeze.",
+      "quote": "ECHO data represent \u201csnapshots\u201d of the original source databases and reflect the data as they existed when the data were extracted.",
+      "url": "https://echo.epa.gov/resources/echo-data/about-the-data"
+    },
+    {
+      "claim": "The case report includes state formal NPDES enforcement actions as well as EPA actions; restricting to LEAD='E' is necessary to keep the reuse basis to EPA-produced case records.",
+      "quote": "A Case Report summarizes federal administrative or judicial enforcement actions taken by the U.S. EPA, as well as state formal enforcement actions taken pursuant to delegated authority to implement the Clean Water Act National Discharge Elimination Program System (NPDES) program.",
+      "url": "https://echo.epa.gov/help/reports/enforcement-case-report-data-dictionary"
+    },
+    {
+      "claim": "The documented case-initiating milestones are 'Complaint/Proposed Order' for administrative cases and 'Complaint Filed With Court' for judicial cases.",
+      "quote": "Complaint/Proposed Order",
+      "url": "https://echo.epa.gov/help/reports/enforcement-case-report-data-dictionary#Case_Milestones"
+    }
+  ],
+  "limitations": [
+    "Current-vintage snapshot: ECHO is refreshed weekly and the download is not a historical freeze. Filing-time availability is reconstructed from case-initiating fields; later amendments and data entry may be reflected.",
+    "Only cases with a recorded final order/conclusion by 2025-12-31 are included. Pending, withdrawn, combined, or unreported cases are excluded, so the task conditions on eventual conclusion and may overstate penalty incidence.",
+    "One case per primary facility: repeat cases at the same facility are dropped, which limits inference about repeat offenders and reduces sample size.",
+    "EPA-led cases only (LEAD='E'); state-led NPDES formal actions (LEAD='S') are excluded, so results do not generalize to state enforcement.",
+    "Federal penalties only: state and local penalties, SEPs, compliance-action costs, and cost recovery are excluded from the label and features.",
+    "Penalties are nominal USD, not inflation-adjusted; the $100,000 threshold is fixed across the 2005-2019 cohort.",
+    "n_facilities, n_defendants, and n_violation_types are as recorded in the current case file and may include later amendments; they are not guaranteed to be frozen at filing.",
+    "Multi-facility and multi-defendant cases complicate facility-level deduplication; assigning a case to its first REGISTRY_ID may drop related facility links.",
+    "Penalty outcomes reflect settlement negotiations and case-specific legal strategy, not only violation severity; no causal interpretation is warranted.",
+    "Defendant names, case names, street addresses, and ZIPs are excluded from the modeling table to avoid personal data; only aggregate counts and coarse location and industry are used.",
+    "Pre-2000 data quality is not assessed by EPA and is avoided; the cohort starts in 2005."
+  ],
+  "reason": "Direct 73 MB ZIP of 22 documented ICIS CSVs, no account or multi-agency join; EPA's public-domain designation and 17 U.S.C. \u00a7 105 cover EPA-led case records, and restricting to LEAD='E' avoids state-produced records; EPA reports enough annual case conclusions for chronological train/eval/holdout splits; the penalty label is an outcome, not a filing-time field, and all outcome fields can be excluded from inputs.",
+  "source": {
+    "attribution": "None required by the EPA Standard Open Data License; source designation: U.S. Environmental Protection Agency, Enforcement and Compliance History Online (ECHO).",
+    "citation": "",
+    "documentation_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary",
+    "license": "U.S. public domain (17 U.S.C. \u00a7 105) under the EPA Standard Open Data License",
+    "publisher": "U.S. Environmental Protection Agency (EPA), Enforcement and Compliance History Online (ECHO)",
+    "redistribution": true,
+    "terms_excerpt": "Unless otherwise specified, all data produced by the U.S EPA is by default in the public domain and is not subject to domestic copyright protection under 17 U.S.C. \u00a7 105.",
+    "terms_url": "https://edg.epa.gov/EPA_Data_License.html",
+    "urls": [
+      "https://echo.epa.gov/files/echodownloads/case_downloads.zip"
+    ]
+  },
+  "task": {
+    "decision_user": "EPA enforcement managers triaging case resources and regulated-entity environmental counsel setting federal-penalty reserves at case initiation.",
+    "features": [
+      {
+        "availability": "pleaded at initiation; current snapshot may reflect later amendments",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Primary statute cited in the case, from CASE_LAW_SECTIONS where RANK_ORDER is 1; missing rank-one entries are shipped as UNKNOWN.",
+        "name": "primary_statute"
+      },
+      {
+        "availability": "chosen at initiation",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Formal administrative case versus judicial case from ACTIVITY_TYPE_DESC; shipped as administrative or judicial.",
+        "name": "case_forum"
+      },
+      {
+        "availability": "recorded at case creation",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "EPA region code for the case; blank values are shipped as UNKNOWN.",
+        "name": "epa_region"
+      },
+      {
+        "availability": "recorded at case creation; facility identifiers may be updated",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "State of the primary facility link in CASE_FACILITIES; blank values are shipped as UNKNOWN.",
+        "name": "facility_state"
+      },
+      {
+        "availability": "recorded at case creation; facility identifiers may be updated",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Two-digit NAICS sector from the primary facility PRIMARY_NAICS_CODE; blank or short codes are shipped as UNKNOWN.",
+        "name": "facility_naics2"
+      },
+      {
+        "availability": "pleaded at initiation",
+        "evidence_url": "https://echo.epa.gov/help/reports/enforcement-case-report-data-dictionary#overview",
+        "meaning": "1 if any CASE_RELIEF_SOUGHT.RELIEF_DESC at the case contains penalty wording; otherwise 0.",
+        "name": "relief_penalty"
+      },
+      {
+        "availability": "pleaded at initiation",
+        "evidence_url": "https://echo.epa.gov/help/reports/enforcement-case-report-data-dictionary#overview",
+        "meaning": "1 if any CASE_RELIEF_SOUGHT.RELIEF_DESC at the case contains injunctive wording; otherwise 0.",
+        "name": "relief_injunctive"
+      },
+      {
+        "availability": "priority that prompted initiation; current snapshot",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "1 if the case has a meaningful national or regional enforcement priority in CASE_PRIORITIES.PRIORITY_DESC; otherwise 0.",
+        "name": "priority_flag"
+      },
+      {
+        "availability": "known at initiation; current snapshot",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "1 when VOLUNTARY_SELF_DISCLOSURE_FLAG is Y/YES/1/TRUE/T; 0 for N/NO/0/FALSE/F/blank. Unexpected values abort.",
+        "name": "voluntary_self_disclosure"
+      },
+      {
+        "availability": "as filed; later amendments are a limitation",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Number of distinct nonempty facility REGISTRY_ID links for the case.",
+        "name": "n_facilities"
+      },
+      {
+        "availability": "as filed; later amendments are a limitation",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Number of CASE_DEFENDANTS rows with NAMED_IN_COMPLAINT_FLAG equal to a true value.",
+        "name": "n_defendants"
+      },
+      {
+        "availability": "as filed; later amendments are a limitation",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Number of distinct nonempty violation type descriptions cited in CASE_VIOLATIONS.",
+        "name": "n_violation_types"
+      },
+      {
+        "availability": "known at initiation; calendar control",
+        "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+        "meaning": "Federal fiscal year of case initiation, derived from initiation_date using the October-September federal year.",
+        "name": "filing_fy"
+      }
+    ],
+    "outcome_horizon": "Through the case's final order/settlement or conclusion recorded on or before 2025-12-31; the 2017-2019 holdout has at least six years of follow-up.",
+    "population": "EPA-led formal civil enforcement cases initiated 2005-01-01 through 2019-12-31, with at least one facility link and a recorded Final Order Entered, Final Order Issued, or Concluded milestone on or before 2025-12-31; one row per primary facility REGISTRY_ID using the earliest initiation. Excludes criminal, informal, state-led, and cases without a facility link or conclusion.",
+    "prediction_time": "The case-initiating milestone ACTUAL_DATE: Complaint Filed With Court for judicial cases or Complaint/Proposed Order for administrative cases, before settlement or penalty amounts are recorded.",
+    "question": "At the moment EPA files a federal civil enforcement case (or issues a formal administrative order), will the case conclude with total federal penalties of at least $100,000?",
+    "simple_references": "Majority class; primary-statute base rate; filing-year base rate; relief-sought-penalty rule. Persistence is not applicable because rows are independent cases, not a time series.",
+    "split_policy": "Train: initiated 2005-01-01 to 2013-12-31. Eval: initiated 2014-01-01 to 2016-12-31. Holdout: initiated 2017-01-01 to 2019-12-31. No embargo: one case per primary facility and no facility-history, lag, or rolling features; later cases at the same facility are excluded, so no row can carry an earlier case's penalty. All splits use the same 2025-12-31 outcome cutoff.",
+    "target": "Binary: 1 if the case-level total federal penalty (CASE_PENALTIES.FED_PENALTY, the documented sum of federal penalties across all settlements at the case) is at least USD 100,000; 0 if the concluded case has a federal penalty below USD 100,000 or no federal penalty record. Cases without a recorded conclusion by 2025-12-31 are excluded, not labeled 0.",
+    "usefulness": "The federal penalty outcome is negotiated or ordered and is not a field known at filing. The task requires combining statutory program, forum, relief sought, violation mix, defendant and facility counts, facility sector, region, and enforcement priority. It supports enforcement-triage and reserve decisions and is not a deterministic transformation of one input."
+  },
+  "title": "Will an EPA civil enforcement case yield a federal penalty of at least $100,000? Forward prediction from ICIS case-initiation records",
+  "verdict": "ready"
+}

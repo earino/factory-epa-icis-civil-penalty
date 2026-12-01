@@ -1,0 +1,53 @@
+{
+  "name": "epa-icis-civil-penalty",
+  "description": "At the moment EPA files a federal civil enforcement case (or issues a formal administrative order), will the case conclude with total federal penalties of at least $100,000?",
+  "target": "high_penalty",
+  "positive_label": 1,
+  "id_columns": [
+    "activity_id"
+  ],
+  "columns": [
+    "activity_id",
+    "case_number",
+    "initiation_date",
+    "primary_statute",
+    "case_forum",
+    "epa_region",
+    "facility_state",
+    "facility_naics2",
+    "relief_penalty",
+    "relief_injunctive",
+    "priority_flag",
+    "voluntary_self_disclosure",
+    "n_facilities",
+    "n_defendants",
+    "n_violation_types",
+    "filing_fy",
+    "high_penalty"
+  ],
+  "rows": {
+    "train": 20864,
+    "eval": 3714,
+    "holdout": 3161
+  },
+  "positive_rate": {
+    "train": 0.04759394171779141,
+    "eval": 0.08831448572967152,
+    "holdout": 0.08446694084150586
+  },
+  "split": {
+    "eval": {
+      "end": "2017-01-01T00:00:00.000",
+      "start": "2014-01-01T00:00:00.000"
+    },
+    "holdout": {
+      "end": "2020-01-01T00:00:00.000",
+      "start": "2017-01-01T00:00:00.000"
+    },
+    "train": {
+      "end": "2014-01-01T00:00:00.000",
+      "start": null
+    }
+  },
+  "split_description": "Train: initiated 2005-01-01 to 2013-12-31. Eval: initiated 2014-01-01 to 2016-12-31. Holdout: initiated 2017-01-01 to 2019-12-31. No embargo: one case per primary facility and no facility-history, lag, or rolling features; later cases at the same facility are excluded, so no row can carry an earlier case's penalty. All splits use the same 2025-12-31 outcome cutoff."
+}

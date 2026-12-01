@@ -1,0 +1,308 @@
+{
+  "construction_notes": "Repair is limited to conclusion milestone detection; the frozen population, target, features, threshold, and split windows are unchanged, so quality is omitted. The prior semantic review found that any descriptor containing FINAL ORDER was accepted, which admitted Final Order Lodged. EPA defines lodging as delivery of a proposed consent decree to the clerk for public comment, before entry; it is not a final order. The classifier now maps a normalized milestone descriptor to entered, issued, concluded, lodged, or other final order. Judicial cases conclude only on Final Order Entered; administrative cases only on Final Order Issued; either forum may conclude on Concluded, Case Closed, or Closed. Final Order Lodged and unrecognized FINAL ORDER variants are excluded. The milestone pass records descriptor counts, tracks cases with any lodged milestone and cases with an accepted finality milestone, stores the accepted descriptor kind per case, and fails if any accepted conclusion does not use entered, issued, or concluded. Date eligibility counts and the 2025-12-31 cutoff are recomputed after this restriction, so lodged-only cases are counted as missing conclusions and excluded rather than being dated at lodging. No other parsing, feature, label, or split logic changed.",
+  "quality": {
+    "carry_columns": [
+      "case_number"
+    ],
+    "evaluation_contract": {
+      "access": "isolated_rows",
+      "cross_row_audit": {
+        "auxiliary_files_review": "Only public/train.csv, public/eval.csv, and private/holdout.csv are produced; no auxiliary evaluation files.",
+        "probes": [],
+        "rationale": "One row per primary facility-case; no cross-row persistence, lag, or rolling features are shipped."
+      },
+      "feature_evidence": {
+        "activity_id": {
+          "availability": "record identifier in the current extract; assumed stable",
+          "source": "CASE_ENFORCEMENTS.ACTIVITY_ID in the ICIS FEC download",
+          "status": "assumed"
+        },
+        "case_forum": {
+          "availability": "chosen at initiation",
+          "source": "CASE_ENFORCEMENTS.ACTIVITY_TYPE_DESC; documented to include Administrative - Formal and Judicial",
+          "status": "assumed"
+        },
+        "case_number": {
+          "availability": "public case identifier in the current extract; assumed stable",
+          "source": "CASE_ENFORCEMENTS.CASE_NUMBER in the ICIS FEC download",
+          "status": "assumed"
+        },
+        "epa_region": {
+          "availability": "recorded at case creation",
+          "source": "CASE_ENFORCEMENTS region field; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "facility_naics2": {
+          "availability": "recorded at case creation; facility identifiers may be updated",
+          "source": "CASE_FACILITIES.PRIMARY_NAICS_CODE of the primary facility; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "facility_state": {
+          "availability": "recorded at case creation; facility identifiers may be updated",
+          "source": "CASE_FACILITIES state field of the primary facility; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "filing_fy": {
+          "availability": "known at initiation; calendar control",
+          "source": "derived from CASE_MILESTONES.ACTUAL_DATE; federal fiscal-year definition",
+          "status": "assumed"
+        },
+        "initiation_date": {
+          "availability": "derived from the current-vintage milestone file; historical as-filed availability is not independently proven",
+          "source": "CASE_MILESTONES.ACTUAL_DATE for the forum-specific case-initiating milestone",
+          "status": "assumed"
+        },
+        "n_defendants": {
+          "availability": "as filed; later amendments are a limitation",
+          "source": "CASE_DEFENDANTS.NAMED_IN_COMPLAINT_FLAG; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "n_facilities": {
+          "availability": "as filed; later amendments are a limitation",
+          "source": "CASE_FACILITIES.REGISTRY_ID links; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "n_violation_types": {
+          "availability": "as filed; later amendments are a limitation",
+          "source": "CASE_VIOLATIONS violation type field; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "primary_statute": {
+          "availability": "pleaded at initiation; current snapshot may reflect later amendments",
+          "source": "CASE_LAW_SECTIONS with RANK_ORDER 1; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "priority_flag": {
+          "availability": "priority that prompted initiation; current snapshot",
+          "source": "CASE_PRIORITIES.PRIORITY_DESC; ICIS FEC download summary",
+          "status": "assumed"
+        },
+        "relief_injunctive": {
+          "availability": "pleaded at initiation",
+          "source": "CASE_RELIEF_SOUGHT.RELIEF_DESC; ECHO case report data dictionary",
+          "status": "assumed"
+        },
+        "relief_penalty": {
+          "availability": "pleaded at initiation",
+          "source": "CASE_RELIEF_SOUGHT.RELIEF_DESC; ECHO case report data dictionary",
+          "status": "assumed"
+        },
+        "voluntary_self_disclosure": {
+          "availability": "known at initiation; current snapshot",
+          "source": "CASE_ENFORCEMENTS.VOLUNTARY_SELF_DISCLOSURE_FLAG; ICIS FEC download summary",
+          "status": "assumed"
+        }
+      },
+      "limitations": [
+        "Current-vintage ECHO snapshot: the download is refreshed and is not a historical freeze; filing-time availability is reconstructed from case-initiating fields and later amendments may be reflected.",
+        "Only cases with a recorded final order or conclusion by 2025-12-31 are included; pending, withdrawn, combined, or unreported cases are excluded, so the task conditions on eventual conclusion and may overstate penalty incidence.",
+        "One case per primary facility drops repeat cases at the same facility and reduces sample size.",
+        "EPA-led cases only; state-led NPDES formal actions are excluded, so results do not generalize to state enforcement.",
+        "Federal penalties only; state and local penalties, SEPs, compliance-action costs, and cost recovery are excluded from label and features.",
+        "Penalties are nominal USD, not inflation-adjusted; the USD 100000 threshold is fixed across the cohort.",
+        "Facility, defendant, and violation counts are as recorded in the current case file and may include later amendments; they are not guaranteed frozen at filing.",
+        "Multi-facility and multi-defendant cases complicate facility deduplication; assigning a case to its primary facility may drop related facility links.",
+        "Penalty outcomes reflect settlement negotiations and case-specific legal strategy, not only violation severity; no causal interpretation is warranted.",
+        "Exact source column names for some files were not independently confirmed in this write-only phase; the builder resolves documented aliases and aborts with archive member, observed headers, and missing names if a required field is absent."
+      ],
+      "selection": {
+        "evidence": "Case-initiating milestone ACTUAL_DATE; current-vintage ECHO extract",
+        "kind": "prediction_time",
+        "outcome_conditioning": "Requires a recorded conclusion by 2025-12-31; cases pending or without conclusion are excluded. The penalty label is not used for row selection."
+      },
+      "training_label_timing": "unverified",
+      "use": "retrospective_research",
+      "vintage": {
+        "evidence": "ECHO data are snapshots of source databases and reflect data as extracted; the download is not a historical freeze.",
+        "kind": "current_snapshot"
+      }
+    },
+    "event_key_column": "initiation_date",
+    "expected_duplicate_ids": 0,
+    "external_threshold": {
+      "source": "Frozen task threshold: total federal penalty at least USD 100000",
+      "unit": "USD",
+      "value": 100000
+    },
+    "features": [
+      "primary_statute",
+      "case_forum",
+      "epa_region",
+      "facility_state",
+      "facility_naics2",
+      "relief_penalty",
+      "relief_injunctive",
+      "priority_flag",
+      "voluntary_self_disclosure",
+      "n_facilities",
+      "n_defendants",
+      "n_violation_types",
+      "filing_fy"
+    ],
+    "features_documented_at": "prediction_time",
+    "high_cardinality_columns": [
+      "initiation_date",
+      "case_number"
+    ],
+    "id_columns": [
+      "activity_id"
+    ],
+    "label_source_columns": [
+      "FED_PENALTY"
+    ],
+    "measurements": [
+      {
+        "column": "FED_PENALTY",
+        "frame": "Nominal USD at case level; publisher documents the field as the sum of federal penalties across settlements at the case, so per-activity values are aggregated with max rather than summed again",
+        "unit": "USD"
+      }
+    ],
+    "name": "epa-icis-civil-penalty",
+    "positive_label": 1,
+    "post_hoc_columns": [
+      "FED_PENALTY",
+      "conclusion_date"
+    ],
+    "split_windows": {
+      "eval": {
+        "end": "2017-01-01T00:00:00.000",
+        "start": "2014-01-01T00:00:00.000"
+      },
+      "holdout": {
+        "end": "2020-01-01T00:00:00.000",
+        "start": "2017-01-01T00:00:00.000"
+      },
+      "train": {
+        "end": "2014-01-01T00:00:00.000",
+        "start": null
+      }
+    },
+    "splits": {
+      "eval": "public/eval.csv",
+      "holdout": "private/holdout.csv",
+      "train": "public/train.csv"
+    },
+    "target": "high_penalty",
+    "task": {
+      "decision_user": "EPA enforcement managers triaging case resources and regulated-entity environmental counsel setting federal-penalty reserves at case initiation.",
+      "features": [
+        {
+          "availability": "Pleaded in the complaint or formal order at initiation; current-vintage snapshot may include later amendments.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Primary statute cited in the case, from CASE_LAW_SECTIONS where RANK_ORDER is 1; missing rank-one entries are shipped as UNKNOWN.",
+          "name": "primary_statute"
+        },
+        {
+          "availability": "Chosen at initiation.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Formal administrative case versus judicial case from ACTIVITY_TYPE_DESC; shipped as administrative or judicial.",
+          "name": "case_forum"
+        },
+        {
+          "availability": "Recorded at case creation; current snapshot.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "EPA region code for the case; blank values are shipped as UNKNOWN.",
+          "name": "epa_region"
+        },
+        {
+          "availability": "Recorded at case creation; facility identifiers can be updated later.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "State of the primary facility link in CASE_FACILITIES; blank values are shipped as UNKNOWN.",
+          "name": "facility_state"
+        },
+        {
+          "availability": "Recorded at case creation; facility identifiers can be updated later.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Two-digit NAICS sector from the primary facility PRIMARY_NAICS_CODE; blank or short codes are shipped as UNKNOWN.",
+          "name": "facility_naics2"
+        },
+        {
+          "availability": "Pleaded at initiation.",
+          "evidence_url": "https://echo.epa.gov/help/reports/enforcement-case-report-data-dictionary#overview",
+          "meaning": "1 if any CASE_RELIEF_SOUGHT.RELIEF_DESC at the case contains penalty wording; otherwise 0.",
+          "name": "relief_penalty"
+        },
+        {
+          "availability": "Pleaded at initiation.",
+          "evidence_url": "https://echo.epa.gov/help/reports/enforcement-case-report-data-dictionary#overview",
+          "meaning": "1 if any CASE_RELIEF_SOUGHT.RELIEF_DESC at the case contains injunctive wording; otherwise 0.",
+          "name": "relief_injunctive"
+        },
+        {
+          "availability": "Priority that prompted initiation; current snapshot.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "1 if the case has a meaningful national or regional enforcement priority in CASE_PRIORITIES.PRIORITY_DESC; otherwise 0.",
+          "name": "priority_flag"
+        },
+        {
+          "availability": "Known at initiation; current snapshot.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "1 when VOLUNTARY_SELF_DISCLOSURE_FLAG is Y/YES/1/TRUE/T; 0 for N/NO/0/FALSE/F/blank. Unexpected values abort.",
+          "name": "voluntary_self_disclosure"
+        },
+        {
+          "availability": "As filed; later amendments are a limitation.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Number of distinct nonempty facility REGISTRY_ID links for the case.",
+          "name": "n_facilities"
+        },
+        {
+          "availability": "As filed; later amendments are a limitation.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Number of CASE_DEFENDANTS rows with NAMED_IN_COMPLAINT_FLAG equal to a true value.",
+          "name": "n_defendants"
+        },
+        {
+          "availability": "As filed; later amendments are a limitation.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Number of distinct nonempty violation type descriptions cited in CASE_VIOLATIONS.",
+          "name": "n_violation_types"
+        },
+        {
+          "availability": "Known at initiation; calendar control.",
+          "evidence_url": "https://echo.epa.gov/tools/data-downloads/icis-fec-download-summary#file_structure",
+          "meaning": "Federal fiscal year of case initiation, derived from initiation_date using the October-September federal year.",
+          "name": "filing_fy"
+        }
+      ],
+      "outcome_horizon": "Through the case final order, settlement, or conclusion recorded on or before 2025-12-31; the 2017-2019 holdout has at least six years of follow-up.",
+      "population": "EPA-led formal civil enforcement cases initiated 2005-01-01 through 2019-12-31, with at least one facility link and a recorded Final Order Entered, Final Order Issued, or Concluded milestone on or before 2025-12-31; one row per primary facility REGISTRY_ID using the earliest initiation. Excludes criminal, informal, state-led, and cases without a facility link or conclusion.",
+      "prediction_time": "The case-initiating milestone ACTUAL_DATE: Complaint Filed With Court for judicial cases or Complaint/Proposed Order for administrative cases, before settlement or penalty amounts are recorded.",
+      "question": "At the moment EPA files a federal civil enforcement case or issues a formal administrative order, will the case conclude with total federal penalties of at least USD 100000?",
+      "simple_references": "Majority class; primary-statute base rate; filing-year base rate; relief-sought-penalty rule. Persistence is not applicable because rows are independent cases, not a time series.",
+      "split_policy": "Train initiated 2005-01-01 to 2013-12-31; eval initiated 2014-01-01 to 2016-12-31; holdout initiated 2017-01-01 to 2019-12-31; all splits require outcomes recorded by 2025-12-31. No facility-history, lag, or rolling features are used, so no embargo is required.",
+      "target": "Binary: 1 if the case-level total federal penalty is at least USD 100000; 0 if the concluded case has a federal penalty below USD 100000 or no federal penalty record. Cases without a recorded conclusion by 2025-12-31 are excluded, not labeled 0.",
+      "usefulness": "The federal penalty outcome is negotiated or ordered and is not a field known at filing. The task requires combining statutory program, forum, relief sought, violation mix, defendant and facility counts, facility sector, region, and enforcement priority. It supports enforcement-triage and reserve decisions and is not a deterministic transformation of one input."
+    },
+    "time_column": "initiation_date",
+    "timing": {
+      "features": {
+        "period": null,
+        "published_days_after_period_end": null,
+        "source_kind": "administrative_record"
+      },
+      "observations": [],
+      "prediction_instant": {
+        "citation": "CASE_MILESTONES case-initiating ACTUAL_DATE; no publication lag is asserted for this current-vintage extract",
+        "days_after_period_end": null,
+        "kind": "event_time",
+        "period": null
+      },
+      "row_selection": {
+        "fields": [
+          "LEAD",
+          "ACTIVITY_TYPE_DESC",
+          "CASE_MILESTONES.SUB_ACTIVITY_TYPE_DESC",
+          "CASE_MILESTONES.ACTUAL_DATE",
+          "CASE_FACILITIES.REGISTRY_ID"
+        ],
+        "rule": "Keep EPA-led LEAD E formal Administrative - Formal or Judicial cases with an initiation milestone in 2005-01-01 through 2019-12-31 and a recorded Final Order Entered, Final Order Issued, or Concluded milestone on or before 2025-12-31; assign one row per primary facility REGISTRY_ID using earliest initiation; pending or conclusion-missing cases are excluded."
+      }
+    }
+  },
+  "references": {
+    "entity_columns": [],
+    "persistence_column": null,
+    "persistence_direction": 1
+  }
+}
