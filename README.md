@@ -15,6 +15,14 @@ configs:
     path: extract/private/holdout.csv
 ---
 
+<!-- dataset-factory:links -->
+**Dataset Factory · v-6c4bc1d6697f6334**
+
+[Dataset website](https://earino.github.io/factory-epa-icis-civil-penalty/versions/v-6c4bc1d6697f6334/) · [GitHub release](https://github.com/earino/factory-epa-icis-civil-penalty/releases/tag/v-6c4bc1d6697f6334) · [Hugging Face](https://huggingface.co/datasets/earino/factory-epa-icis-civil-penalty/tree/v-6c4bc1d6697f6334) · [Catalogue](https://earino.github.io/dataset-factory-site/)
+
+Artifact: 4caacf5206f0c5a2e32ab5d4cf7463b447f4b3474e8efb3549e08a2b418ca970
+<!-- /dataset-factory:links -->
+
 # Will an EPA civil enforcement case yield a federal penalty of at least $100,000? Forward prediction from ICIS case-initiation records
 
 At the moment EPA files a federal civil enforcement case (or issues a formal administrative order), will the case conclude with total federal penalties of at least $100,000?
